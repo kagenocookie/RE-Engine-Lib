@@ -372,14 +372,10 @@ namespace ReeLib.Mesh
 			if (expectedCount != IndexCount) {
 				if (expectedCount == 8) {
 					// 6 => 8
-					boneIndices[0] = (byte)GetIndex(0);
-					boneIndices[1] = (byte)GetIndex(1);
-					boneIndices[2] = (byte)GetIndex(2);
-					boneIndices[3] = (byte)GetIndex(3);
-					boneIndices[4] = (byte)GetIndex(4);
-					boneIndices[5] = (byte)GetIndex(5);
-					boneIndices[6] = 0;
-					boneIndices[7] = 0;
+					var n1 = (uint)GetIndex(0) | ((uint)GetIndex(1) << 8) | (uint)((uint)GetIndex(2) << 16) | (uint)((uint)GetIndex(3) << 24);
+					var n2 = (uint)GetIndex(4) | ((uint)GetIndex(5) << 8);
+					boneIndices[0] = n1;
+					boneIndices[1] = n2;
 				} else {
 					// 8 => 6
 					var n1 = (uint)GetIndex(0) | ((uint)GetIndex(1) << 10) | (uint)((uint)GetIndex(2) << 20);

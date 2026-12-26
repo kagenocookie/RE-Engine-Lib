@@ -575,6 +575,7 @@ namespace ReeLib
 
     public class JcnsFile(FileHandler fileHandler) : BaseFile(fileHandler)
     {
+        public Jcns22.Jcns22Data? Version22 { get; private set; }
         internal Header Header { get; } = new();
         public List<IndexedJointHash> Joints { get; } = new();
 
@@ -596,6 +597,14 @@ namespace ReeLib
         protected override bool DoRead()
         {
             var handler = FileHandler;
+            handler.Seek(0);
+            int fileVersion = handler.Read<int>();
+            handler.Seek(0);
+            if (fileVersion == 22) {
+                Version22 = Jcns22.Jcns22Data.Read(handler);
+                handler.Seek(handler.FileSize());
+                return true;
+            }
             var header = Header;
             header.Read(handler);
             if (header.magic != Magic)
@@ -651,15 +660,14 @@ namespace ReeLib
         protected override bool DoWrite()
         {
             var handler = FileHandler;
-            var header = Header;
-            header.Write(handler);
-            header.infoTableOffset = handler.Tell();
-            InfoTable.Write(handler);
-            // TODO
-
-            header.Rewrite(handler);
-            InfoTable.Rewrite(handler);
-            return true;
+            if (Version22 != null) {
+                var bytes = Version22.Write();
+                handler.Seek(0);
+                handler.Stream.Write(bytes);
+                handler.Stream.SetLength(bytes.Length);
+                return true;
+            }
+            throw new NotSupportedException("Writing this JCNS version is not implemented.");
         }
     }
 }
